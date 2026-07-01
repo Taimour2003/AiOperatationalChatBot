@@ -19,13 +19,47 @@ def _get_identifier_string(identifier_data: dict) -> str:
     return ""
 
 
+def _detect_multiple_actions(message: str) -> bool:
+    """Ek message mein multiple conflicting actions detect karo."""
+    msg = message.lower()
+
+    add_present = any(kw in msg for kw in ["add", "create", "insert"])
+    delete_present = any(kw in msg for kw in ["delete", "remove", "erase"])
+    update_present = any(kw in msg for kw in ["update", "change", "modify", "set"])
+
+    active = sum([add_present, delete_present, update_present])
+    return active > 1
+
+
 def handle_chatbot_message(db: Session, user_natural_language_command: str):
-    pipeline_result = run_intent_pipeline(user_natural_language_command)
+
+    # Edge Case: Empty / whitespace only message
+    if not user_natural_language_command.strip():
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Message cannot be empty."
+        )
+
+    # Edge Case: Multiple actions in one prompt
+    if _detect_multiple_actions(user_natural_language_command):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="One action at a time please. Try 'add user...', 'delete user...', or 'update user...' as separate commands."
+        )
+
+    # Edge Case: LLM service failure
+    try:
+        pipeline_result = run_intent_pipeline(user_natural_language_command)
+    except Exception:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="AI service is temporarily unavailable. Please try again in a moment."
+        )
 
     if pipeline_result["status"] == "error":
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"AI parsing failed: {pipeline_result['message']}",
+            detail="Could not understand the command. Try: 'add user email@x.com with phone +92300...'"
         )
 
     ai_data = pipeline_result["data"]
@@ -87,7 +121,11 @@ def handle_chatbot_message(db: Session, user_natural_language_command: str):
             identifier_string = _get_identifier_string(ai_data.get("identifier", {}))
             delete_dto = UserDeleteRequest(identifier=identifier_string)
             db_response = UserService.delete_users(db, delete_dto)
-            return {"status": "dispatched", "action": "delete", "result": db_response}
+            return {
+                "status": "dispatched",
+                "action": "delete",
+                "result": db_response
+            }
 
         else:
             raise HTTPException(

@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from sqlalchemy import or_
+from sqlalchemy import or_, func
 
 from app.models.user import UserModel
 from app.schemas.user import UserCreate
@@ -16,14 +16,21 @@ class UserRepository:
 
     @staticmethod
     def find_user_by_any_identifier(db: Session, token: str):
+        normalized_token = (token or "").strip()
+        lowered_token = normalized_token.lower()
+
         return (
             db.query(UserModel)
             .filter(
                 or_(
-                    UserModel.email == token,
-                    UserModel.phone == token,
-                    UserModel.name == token,
-                    UserModel.city == token,
+                    UserModel.email == normalized_token,
+                    UserModel.phone == normalized_token,
+                    func.lower(UserModel.name) == lowered_token,
+                    func.lower(UserModel.city) == lowered_token,
+                    func.lower(UserModel.name).like(f"%{lowered_token}%"),
+                    func.lower(UserModel.email).like(f"%{lowered_token}%"),
+                    func.lower(UserModel.phone).like(f"%{lowered_token}%"),
+                    func.lower(UserModel.city).like(f"%{lowered_token}%"),
                 )
             )
             .all()

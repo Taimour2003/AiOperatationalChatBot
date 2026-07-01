@@ -17,7 +17,7 @@ export default function ChatBotFrontend() {
   ]);
   const [input, setInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
-  const chatEndRef = useRef(null);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   // Auto scroll to latest message
   useEffect(() => {

@@ -11,7 +11,7 @@ Base = declarative_base()
 
 
 def init_db():
-    from app.models import UserModel
+    from app.models.user import UserModel
 
     Base.metadata.create_all(bind=engine)
 

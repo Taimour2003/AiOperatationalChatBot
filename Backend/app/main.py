@@ -3,14 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.core.config import ADMIN_EMAILS
+from app.core.database import get_db, init_db
 from app.core.types import EmailStr
-from app.database import get_db, init_db
-from app.models import UserModel
-from app.dispatcher import handle_chatbot_message
+from app.models.user import UserModel
+from app.services.dispatcher import handle_chatbot_message
 
 app = FastAPI(title="Admin Chatbot API", version="1.0.0")
-
-ALLOWED_ADMINS = ["admin@wpbrigade.com", "manager@wpbrigade.com", "testadmin@gmail.com"]
 
 
 @app.on_event("startup")
@@ -37,7 +36,7 @@ class ChatRequest(BaseModel):
 
 @app.post("/api/login")
 def login(request: LoginRequest, db: Session = Depends(get_db)):
-    if request.email.strip().lower() not in [email.lower() for email in ALLOWED_ADMINS]:
+    if request.email.strip().lower() not in ADMIN_EMAILS:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Access denied. This email does not have Admin privileges.",

@@ -15,8 +15,8 @@ IDENTIFIER RULES (for update and delete):
 - Multiple identifiers can be present (e.g. name + city together)
 
 ADD RULES:
-- Required: name, email, phone
-- Optional: city
+- Required: email, phone
+- Optional: city, name
 - If any required field is missing, list it in "missing_fields"
 - Do NOT set action to unknown if it is clearly an add request with missing fields
 
@@ -57,8 +57,8 @@ Return this exact structure:
 
 def validate_business_rules(intent: ExtractedIntentSchema) -> ExtractedIntentSchema:
     if intent.action == ActionEnum.ADD:
-        if not intent.data.name or not intent.data.email or not intent.data.phone:
-            raise ValueError("For 'add' action; Name, Email, and Phone number are required.")
+        if not intent.data.email or not intent.data.phone:
+            raise ValueError("For 'add' action; Email and Phone number are required.")
 
     if intent.action in [ActionEnum.UPDATE, ActionEnum.DELETE]:
         if not any([

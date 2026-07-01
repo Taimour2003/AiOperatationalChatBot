@@ -5,7 +5,7 @@ from app.core.types import EmailStr
 
 
 class UserBase(BaseModel):
-    name: str
+    name: Optional[str] = None 
     email: EmailStr
     phone: str
     city: Optional[str] = None
