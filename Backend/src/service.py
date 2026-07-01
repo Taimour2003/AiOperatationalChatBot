@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
-from src.repository import UserRepository
-from src.schemas import UserCreate, UserUpdate, UserDeleteRequest
+from app.repository import UserRepository
+from app.schemas import UserCreate, UserUpdate, UserDeleteRequest
 
 class UserService:
     @staticmethod

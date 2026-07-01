@@ -10,6 +10,15 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 # Dependency to get the DB session for requests
+
+
+def init_db():
+    """Creates all tables on startup."""
+    from app.models import UserModel  # avoid circular import
+
+    Base.metadata.create_all(bind=engine)
+
+
 def get_db():
     db = SessionLocal()
     try:

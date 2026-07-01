@@ -5,8 +5,8 @@ from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
 
 # Apne existing module imports
-from src.database import Base, get_db
-from src.main import handle_chatbot_message  # Jahan aapne dispatcher logic rakha hai
+from app.database import Base, get_db
+from app.main import handle_chatbot_message  # Jahan aapne dispatcher logic rakha hai
 
 load_dotenv()
 
@@ -39,7 +39,7 @@ def run_integration_tests():
         print(f"📦 [Dispatcher Response]:\n{json.dumps(response_add, indent=4, default=str)}")
         
         # Verify directly from Database if user exists now
-        from src.repository import UserRepository
+        from app.repository import UserRepository
         db_user = UserRepository.find_user_by_any_identifier(db, "robert@mcu.com")
         if db_user:
             print(f"✅ Success: DB Verification Passed! User '{db_user[0].name}' found in database table.")

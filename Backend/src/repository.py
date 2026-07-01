@@ -1,8 +1,8 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
-from src.models import UserModel
-from src.schemas import UserCreate
+from app.models import UserModel
+from app.schemas import UserCreate
 
 class UserRepository:
     @staticmethod
