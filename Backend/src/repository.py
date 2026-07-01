@@ -1,12 +1,8 @@
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 
-try:
-    from .models import UserModel
-    from .schemas import UserCreate
-except ImportError:  # pragma: no cover
-    from models import UserModel
-    from schemas import UserCreate
+from src.models import UserModel
+from src.schemas import UserCreate
 
 class UserRepository:
     @staticmethod
@@ -21,9 +17,10 @@ class UserRepository:
             or_(
                 UserModel.email == token,
                 UserModel.phone == token,
+                UserModel.name == token,
                 UserModel.city == token
             )
-        ).all() # Returns a list since City can return multiple users
+        ).all() # Returns a list since City or Name can return multiple users
 
     @staticmethod
     def create_user(db: Session, user_data: UserCreate) -> UserModel:

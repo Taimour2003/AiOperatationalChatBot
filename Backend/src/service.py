@@ -1,12 +1,8 @@
 from sqlalchemy.orm import Session
 from fastapi import HTTPException, status
 
-try:
-    from .repository import UserRepository
-    from .schemas import UserCreate, UserUpdate, UserDeleteRequest
-except ImportError:  # pragma: no cover
-    from repository import UserRepository
-    from schemas import UserCreate, UserUpdate, UserDeleteRequest
+from src.repository import UserRepository
+from src.schemas import UserCreate, UserUpdate, UserDeleteRequest
 
 class UserService:
     @staticmethod

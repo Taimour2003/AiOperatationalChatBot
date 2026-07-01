@@ -12,4 +12,4 @@ class UserModel(Base):
     name = Column(String, nullable=False, index=True)
     email = Column(String, unique=True, nullable=False, index=True)
     phone = Column(String, unique=True, nullable=False, index=True)
-    city = Column(String, nullable=False, index=True) 
+    city = Column(String, nullable=True, index=True) 

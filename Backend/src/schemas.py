@@ -6,7 +6,7 @@ class UserBase(BaseModel):
     name: str
     email: EmailStr
     phone: str
-    city: str
+    city: Optional[str] = None
 
 # For adding a user (All 3 required and validated)
 class UserCreate(UserBase):
